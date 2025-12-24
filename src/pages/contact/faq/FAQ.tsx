@@ -4,11 +4,34 @@ import faqData from "../../../helpers/faq";
 import "./FAQ.less";
 import min from "../../../assets/faq/min.png";
 import plus from "../../../assets/faq/plus.png";
+import { useEffect, useState } from "react";
+import type { Faq } from "../../../types/faq";
+import { getFaqs } from "../../../api/faq_api";
 const { Title } = Typography;
 const { Panel } = Collapse;
 
 export default function FAQ() {
+   const [faqs, setFaqs] = useState<Faq[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string>("");
+
+    useEffect(() => {
+    getFaqs()
+      .then((data) => {
+        setFaqs(data);
+      })
+      .catch(() => {
+        setError("خطا در دریافت سوالات متداول");
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) return <p>در حال بارگذاری...</p>;
+  if (error) return <p>{error}</p>;
   return (
+
     <>
       <AppHeader noBackground title={""} />
       <Row justify="center" align="middle" className="faq-row">
@@ -38,13 +61,13 @@ export default function FAQ() {
               )
             }
           >
-            {faqData.map((item, idx) => (
+            {faqs.map((item, idx) => (
               <Panel
-                header={<span style={{ color: "#767676 " }}>{item.title}</span>}
+                header={<span style={{ color: "#767676 " }}>{item.question}</span>}
                 key={idx}
                 className="faq-panel"
               >
-                <p className="faq-text">{item.text}</p>
+                <p className="faq-text">{item.answer}</p>
               </Panel>
             ))}
           </Collapse>
